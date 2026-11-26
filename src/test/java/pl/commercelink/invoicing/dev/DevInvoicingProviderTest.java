@@ -227,6 +227,24 @@ class DevInvoicingProviderTest {
     }
 
     @Test
+    void purchaseInvoiceAwaitsApprovalUntilItIsApproved() {
+        Invoice invoice = provider.fetchPurchaseInvoicesAwaitingApprovalByOrderId("ZAM/2026/001").get(0);
+
+        provider.approvePurchaseInvoice(invoice.id());
+
+        assertThat(provider.fetchPurchaseInvoicesAwaitingApprovalByOrderId("ZAM/2026/001")).isEmpty();
+        assertThat(provider.fetchInvoicesByOrderId("ZAM/2026/001", InvoiceDirection.Purchase)).hasSize(1);
+        assertThat(provider.fetchPurchaseInvoicesAwaitingApprovalByOrderId("ZAM/2026/002")).hasSize(1);
+    }
+
+    @Test
+    void approvalLookupHonoursTheApprovedAndNoInvoiceMarkers() {
+        assertThat(provider.fetchPurchaseInvoicesAwaitingApprovalByOrderId("ZAM/APPROVED/1")).isEmpty();
+        assertThat(provider.fetchInvoicesByOrderId("ZAM/APPROVED/1", InvoiceDirection.Purchase)).hasSize(1);
+        assertThat(provider.fetchPurchaseInvoicesAwaitingApprovalByOrderId("ZAM/NOINV/1")).isEmpty();
+    }
+
+    @Test
     void purchaseAndSaleLookupsDoNotLeakIntoEachOther() {
         Invoice sale = provider.createInvoice(standardRequest("order-1"));
 

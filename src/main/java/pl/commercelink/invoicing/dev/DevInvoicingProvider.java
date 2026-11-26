@@ -111,6 +111,23 @@ public class DevInvoicingProvider implements InvoicingProvider {
     }
 
     @Override
+    public List<Invoice> fetchPurchaseInvoicesAwaitingApprovalByOrderId(String orderId) {
+        if (isBlank(orderId) || DevPurchaseInvoices.hasApprovedMarker(orderId)) {
+            return List.of();
+        }
+        return fetchInvoicesByOrderId(orderId, InvoiceDirection.Purchase).stream()
+                .filter(invoice -> !store.isPurchaseInvoiceApproved(invoice.id()))
+                .toList();
+    }
+
+    @Override
+    public void approvePurchaseInvoice(String invoiceId) {
+        if (!isBlank(invoiceId)) {
+            store.approvePurchaseInvoice(invoiceId);
+        }
+    }
+
+    @Override
     public byte[] fetchInvoicePdf(String invoiceId) {
         Invoice invoice = store.findById(invoiceId);
         if (invoice == null) {

@@ -14,8 +14,9 @@ import java.util.Locale;
  * (a delivery's external id) or from an invoice id typed into the UI, so the same input always
  * yields the same invoice — no state, restart-proof by construction.
  *
- * <p>Two markers in the key force scenarios, the way {@code SIM-*} products do for supplier-acme:
- * {@code NOINV} means no invoice exists, {@code PAID} means the invoice comes back settled.
+ * <p>Markers in the key force scenarios, the way {@code SIM-*} products do for supplier-acme:
+ * {@code NOINV} means no invoice exists, {@code PAID} means the invoice comes back settled, {@code APPROVED} means
+ * the invoice was approved already and no longer awaits it.
  */
 final class DevPurchaseInvoices {
 
@@ -27,6 +28,7 @@ final class DevPurchaseInvoices {
     private static final double PAYMENT_POSITION_NET = 5.00;
     private static final String NO_INVOICE_MARKER = "NOINV";
     private static final String PAID_MARKER = "PAID";
+    private static final String APPROVED_MARKER = "APPROVED";
 
     private DevPurchaseInvoices() {
     }
@@ -71,6 +73,10 @@ final class DevPurchaseInvoices {
                 positions,
                 seller,
                 DevBillingParties.costCenter());
+    }
+
+    static boolean hasApprovedMarker(String orderId) {
+        return orderId.toUpperCase(Locale.ROOT).contains(APPROVED_MARKER);
     }
 
     private static int hash(String key) {
