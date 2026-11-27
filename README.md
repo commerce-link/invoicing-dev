@@ -58,7 +58,7 @@ Put any of the markers anywhere in the supplier order number (case-insensitive):
 |---|---|
 | `NOINV` | no purchase invoice exists for that order |
 | `PAID` | the purchase invoice comes back settled |
-| `APPROVED` | the purchase invoice was approved already, so it no longer awaits approval |
+| `APPROVED` | the purchase invoice comes back approved |
 
 ## Discovery
 

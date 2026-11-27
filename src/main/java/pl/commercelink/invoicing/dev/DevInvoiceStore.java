@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * descriptor rather than the provider, because {@code ProviderFactory} builds a fresh provider
  * instance on every call — state kept on the provider would not outlive a single request.
  *
- * <p>Also remembers which purchase invoices the app approved, until a restart puts them back to awaiting approval.
+ * <p>Also remembers which purchase invoices the app approved, until a restart.
  *
  * <p>Deliberately not persisted: the app never reads a sale invoice back (there is no
  * {@code InvoiceDirection.Sale} lookup anywhere) and purchase invoices are synthesised

@@ -227,21 +227,20 @@ class DevInvoicingProviderTest {
     }
 
     @Test
-    void purchaseInvoiceAwaitsApprovalUntilItIsApproved() {
-        Invoice invoice = provider.fetchPurchaseInvoicesAwaitingApprovalByOrderId("ZAM/2026/001").get(0);
+    void purchaseInvoiceComesBackApprovedOnceTheAppApprovedIt() {
+        Invoice invoice = provider.fetchInvoicesByOrderId("ZAM/2026/001", InvoiceDirection.Purchase).get(0);
+        assertThat(invoice.approved()).isFalse();
 
-        provider.approvePurchaseInvoice(invoice.id());
+        provider.approveInvoiceById(invoice.id(), InvoiceDirection.Purchase);
 
-        assertThat(provider.fetchPurchaseInvoicesAwaitingApprovalByOrderId("ZAM/2026/001")).isEmpty();
-        assertThat(provider.fetchInvoicesByOrderId("ZAM/2026/001", InvoiceDirection.Purchase)).hasSize(1);
-        assertThat(provider.fetchPurchaseInvoicesAwaitingApprovalByOrderId("ZAM/2026/002")).hasSize(1);
+        assertThat(provider.fetchInvoicesByOrderId("ZAM/2026/001", InvoiceDirection.Purchase).get(0).approved()).isTrue();
+        assertThat(provider.fetchInvoiceById(invoice.id(), InvoiceDirection.Purchase).approved()).isTrue();
+        assertThat(provider.fetchInvoicesByOrderId("ZAM/2026/002", InvoiceDirection.Purchase).get(0).approved()).isFalse();
     }
 
     @Test
-    void approvalLookupHonoursTheApprovedAndNoInvoiceMarkers() {
-        assertThat(provider.fetchPurchaseInvoicesAwaitingApprovalByOrderId("ZAM/APPROVED/1")).isEmpty();
-        assertThat(provider.fetchInvoicesByOrderId("ZAM/APPROVED/1", InvoiceDirection.Purchase)).hasSize(1);
-        assertThat(provider.fetchPurchaseInvoicesAwaitingApprovalByOrderId("ZAM/NOINV/1")).isEmpty();
+    void purchaseLookupsHonourTheApprovedMarker() {
+        assertThat(provider.fetchInvoicesByOrderId("ZAM/APPROVED/1", InvoiceDirection.Purchase).get(0).approved()).isTrue();
     }
 
     @Test

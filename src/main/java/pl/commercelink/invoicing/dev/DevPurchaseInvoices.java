@@ -16,7 +16,7 @@ import java.util.Locale;
  *
  * <p>Markers in the key force scenarios, the way {@code SIM-*} products do for supplier-acme:
  * {@code NOINV} means no invoice exists, {@code PAID} means the invoice comes back settled, {@code APPROVED} means
- * the invoice was approved already and no longer awaits it.
+ * the invoice comes back approved.
  */
 final class DevPurchaseInvoices {
 
@@ -72,11 +72,9 @@ final class DevPurchaseInvoices {
                 LocalDate.now().plusDays(14),
                 positions,
                 seller,
-                DevBillingParties.costCenter());
-    }
-
-    static boolean hasApprovedMarker(String orderId) {
-        return orderId.toUpperCase(Locale.ROOT).contains(APPROVED_MARKER);
+                DevBillingParties.costCenter(),
+                false,
+                markers.contains(APPROVED_MARKER));
     }
 
     private static int hash(String key) {
