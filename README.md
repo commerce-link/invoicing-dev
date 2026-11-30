@@ -52,12 +52,13 @@ more than a valid check digit.
 
 ## Scenario markers
 
-Put either marker anywhere in the supplier order number (case-insensitive):
+Put any of the markers anywhere in the supplier order number (case-insensitive):
 
 | Marker | Effect |
 |---|---|
 | `NOINV` | no purchase invoice exists for that order |
 | `PAID` | the purchase invoice comes back settled |
+| `APPROVED` | the purchase invoice comes back approved |
 
 ## Discovery
 

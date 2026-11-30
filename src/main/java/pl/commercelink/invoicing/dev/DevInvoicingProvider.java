@@ -93,7 +93,7 @@ public class DevInvoicingProvider implements InvoicingProvider {
             return null;
         }
         if (direction == InvoiceDirection.Purchase) {
-            return DevPurchaseInvoices.byInvoiceId(invoiceId);
+            return withApprovalByTheApp(DevPurchaseInvoices.byInvoiceId(invoiceId));
         }
         return store.findById(invoiceId);
     }
@@ -104,10 +104,18 @@ public class DevInvoicingProvider implements InvoicingProvider {
             return List.of();
         }
         if (direction == InvoiceDirection.Purchase) {
-            Invoice invoice = DevPurchaseInvoices.byOrderId(orderId);
+            Invoice invoice = withApprovalByTheApp(DevPurchaseInvoices.byOrderId(orderId));
             return invoice != null ? List.of(invoice) : List.of();
         }
         return store.findByOrderId(orderId);
+    }
+
+    @Override
+    public void approveInvoiceById(String invoiceId, InvoiceDirection direction) {
+        // only purchase invoices have an approval step here, like the lookups that report it
+        if (direction == InvoiceDirection.Purchase && !isBlank(invoiceId)) {
+            store.approvePurchaseInvoice(invoiceId);
+        }
     }
 
     @Override
@@ -148,6 +156,16 @@ public class DevInvoicingProvider implements InvoicingProvider {
             return null;
         }
         return DevBillingParties.fromKey(billingPartyShortcut, billingPartyShortcut);
+    }
+
+    /** Purchase invoices are synthesised without state, so an approval made by the app is laid over them here. */
+    private Invoice withApprovalByTheApp(Invoice invoice) {
+        if (invoice == null || invoice.approved() || !store.isPurchaseInvoiceApproved(invoice.id())) {
+            return invoice;
+        }
+        return new Invoice(invoice.id(), invoice.number(), invoice.orderId(), invoice.amount(), invoice.viewUrl(),
+                invoice.currency(), invoice.exchangeRate(), invoice.paid(), invoice.paymentToDate(), invoice.positions(),
+                invoice.seller(), invoice.buyer(), invoice.partiallyPaid(), true);
     }
 
     private static String buyerLabel(Invoice invoice) {

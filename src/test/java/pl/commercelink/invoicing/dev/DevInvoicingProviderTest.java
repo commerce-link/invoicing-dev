@@ -227,6 +227,23 @@ class DevInvoicingProviderTest {
     }
 
     @Test
+    void purchaseInvoiceComesBackApprovedOnceTheAppApprovedIt() {
+        Invoice invoice = provider.fetchInvoicesByOrderId("ZAM/2026/001", InvoiceDirection.Purchase).get(0);
+        assertThat(invoice.approved()).isFalse();
+
+        provider.approveInvoiceById(invoice.id(), InvoiceDirection.Purchase);
+
+        assertThat(provider.fetchInvoicesByOrderId("ZAM/2026/001", InvoiceDirection.Purchase).get(0).approved()).isTrue();
+        assertThat(provider.fetchInvoiceById(invoice.id(), InvoiceDirection.Purchase).approved()).isTrue();
+        assertThat(provider.fetchInvoicesByOrderId("ZAM/2026/002", InvoiceDirection.Purchase).get(0).approved()).isFalse();
+    }
+
+    @Test
+    void purchaseLookupsHonourTheApprovedMarker() {
+        assertThat(provider.fetchInvoicesByOrderId("ZAM/APPROVED/1", InvoiceDirection.Purchase).get(0).approved()).isTrue();
+    }
+
+    @Test
     void purchaseAndSaleLookupsDoNotLeakIntoEachOther() {
         Invoice sale = provider.createInvoice(standardRequest("order-1"));
 
